@@ -82,7 +82,10 @@ hacer_grafico <- function(r, op) {
   r$col   <- if (por_grupo) r$g1 else r$cat
   r$otro  <- if (por_grupo) r$cat else r$g1
   pal     <- if (por_grupo) op$col_g1 else colores_respuestas(levels(r$cat), isTRUE(op$nominal))
-  r$txt   <- paste0(fnum(r$valor, dec), suf)       # al pasar el ratón, solo el dato
+  # Al pasar el ratón: el año (en gris) y el dato. En las barras de una sola
+  # ola el año ya está en el título, así que solo el dato
+  r$txt   <- paste0(fnum(r$valor, dec), suf)
+  if (op$tipo != "barras") r$txt <- paste0('<span style="color:#8a8a86">', r$año, "</span>&nbsp;&nbsp;", r$txt)
   r$id    <- paste(r$col, r$año, r$otro, r$g2)
   r$alfa  <- ifelse(r$fiable, 1, .35)
   hay_otro <- dplyr::n_distinct(r$otro) > 1
