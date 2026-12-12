@@ -292,7 +292,7 @@ server <- function(input, output, session) {
       c("Fuente", "CIS (Opinión Pública y Política Fiscal)"))
     por_grupo <- op$hay_g1 && op$color == "grupo" && op$tipo != "apilada"
     col <- if (por_grupo || (op$tipo == "barras" && op$hay_g1)) op$col_g1[levels(droplevels(r$g1))]
-           else colores_respuestas(levels(r$cat), op$nominal)
+           else colores_respuestas(levels(r$cat), op$nominal, lineas = op$tipo == "linea")
     exportar_excel(f, r, op, as.data.frame(ficha), tabla(), col[!is.na(col)])
   })
   output$csv <- downloadHandler(function() nombre("csv"), function(f)

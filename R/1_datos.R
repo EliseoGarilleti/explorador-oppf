@@ -325,44 +325,41 @@ PARTIDOS <- c("Sumar" = "#ed4273", "Podemos" = "#a369f3", "IU" = "#7a1d3a", "PSO
               "Nacionalistas" = "#8a8a8a")
 IDEO   <- c("Izquierda (1-4)" = "#cc2229", "Centro (5-6)" = "#8a8a8a", "Derecha (7-10)" = "#164b91")
 
-# Cruces ordinales: de frío (primera categoría) a cálido (última). Los extremos
-# son petróleo y teja, y no azul y rojo puros, para que no se lean como PP y PSOE.
+# Cruces ordinales: un solo color, índigo, de claro (primera categoría) a oscuro
+# (última). Con 3 o 4 grupos se salta el tono más claro, que en una línea se ve poco.
 ORDINALES <- c("x_edad", "x_est", "x_hab", "x_renta", "x_econ")
-GAMAS <- list(
-  "3" = c("#125a80", "#e39a2d", "#b5301c"),
-  "4" = c("#125a80", "#45a3c4", "#e8892f", "#b5301c"),
-  "6" = c("#0f4a6b", "#2a86b0", "#72b8c8", "#efad4d", "#df6a35", "#9c2418"))
+GAMA_CRUCES <- c("#A6B1FE", "#828BF9", "#666BE1", "#4D4EC0", "#373499", "#221E6D")
 
-# Respuestas (población general, o el color en las respuestas): rojo #CC2936 y
-# azul marino #08415C, elegidos por el usuario.
-#   1 serie (medias, barras)   azul
-#   2 respuestas               rojo y azul
-#   3 o más, con orden         mitad rojos (de #CC2936 a rojo claro) y mitad azules (de
-#                              azul claro a #1D5878, algo más claro que el marino para que
-#                              no pese más que el rojo); gris cálido solo si hay respuesta
-#                              central (número impar). Sin pasar por el gris, los tonos
-#                              intermedios no salen apagados.
-#   sin orden (NOMINALES)      rojo, azul y cuatro acompañantes (mínimo 12 en OKLab
-#                              entre pares, también con daltonismo)
-#   N.S., N.C. y similares     gris claro, fuera de la gama
-ROJO <- "#CC2936"; AZUL <- "#08415C"; AZUL_GAMA <- "#1D5878"
-ROJO_CLARO <- "#EC7F86"; AZUL_CLARO <- "#5B9BC8"
-NEUTRO <- "#A39C93"; GRIS_NSNC <- "#C4BFB7"
+# Respuestas: sistema "Índigo y naranja", elegido por el usuario el 12-12-2026
+# entre diez propuestas comprobadas con daltonismo (protanopía y deuteranopía:
+# vecinos de la escala con orden y todos los pares sin orden, dE OKLab >= 8;
+# visión normal >= 15).
+#   1 serie (medias, barras)   índigo
+#   2 respuestas               índigo (la primera) y naranja (la última)
+#   3 o más, con orden         primera mitad en índigo (de oscuro a claro) y segunda en
+#                              naranja (de claro a oscuro); si hay respuesta central, gris:
+#                              claro en barras y medio en líneas, para que la línea se vea
+#   sin orden (NOMINALES)      índigo, naranja y cuatro acompañantes
+#   N.S., N.C. y similares     gris muy claro en barras y algo más oscuro en líneas
+INDIGO  <- "#3730A3"; INDIGO_CLARO  <- "#8F9AFC"
+NARANJA <- "#AF4002"; NARANJA_CLARO <- "#F18155"
+NEUTRO    <- "#D9D5CE"; NEUTRO_LINEA    <- "#9C968D"
+GRIS_NSNC <- "#E3E0DA"; GRIS_NSNC_LINEA <- "#C4BFB7"
 NOMINALES <- c("b.1", "b.8", "c.7", "d.5", "d.6", "e.2.2", "e.3")
-PALETA_NOMINAL <- c(ROJO, AZUL, "#C0892B", "#9187D7", "#378377", "#E8A0A8")
+PALETA_NOMINAL <- c(INDIGO, NARANJA, "#2EA4C4", "#A5973E", "#03635F", "#CC7792")
 
-colores_respuestas <- function(niveles, nominal = FALSE) {
+colores_respuestas <- function(niveles, nominal = FALSE, lineas = FALSE) {
   fuera <- niveles %in% c(NSNC, SIN_BASE)
   k <- sum(!fuera)
-  p <- if (k <= 1) AZUL
+  p <- if (k <= 1) INDIGO
        else if (nominal) { if (k <= length(PALETA_NOMINAL)) PALETA_NOMINAL[seq_len(k)]
                            else grDevices::hcl.colors(k, "Dark 3") }
-       else if (k == 2) c(ROJO, AZUL)
+       else if (k == 2) c(INDIGO, NARANJA)
        else { h <- k %/% 2
-              c(grDevices::colorRampPalette(c(ROJO, ROJO_CLARO), space = "Lab")(h),
-                if (k %% 2) NEUTRO,
-                rev(grDevices::colorRampPalette(c(AZUL_GAMA, AZUL_CLARO), space = "Lab")(h))) }
-  col <- rep(GRIS_NSNC, length(niveles)); col[!fuera] <- p[seq_len(k)]
+              c(grDevices::colorRampPalette(c(INDIGO, INDIGO_CLARO), space = "Lab")(h),
+                if (k %% 2) (if (lineas) NEUTRO_LINEA else NEUTRO),
+                rev(grDevices::colorRampPalette(c(NARANJA, NARANJA_CLARO), space = "Lab")(h))) }
+  col <- rep(if (lineas) GRIS_NSNC_LINEA else GRIS_NSNC, length(niveles)); col[!fuera] <- p[seq_len(k)]
   stats::setNames(col, niveles)
 }
 
@@ -371,8 +368,8 @@ colores_de <- function(niveles, var = "") {
   if (var == "x_voto") return(PARTIDOS[niveles])
   if (var %in% c("x_ideo") || all(niveles %in% names(IDEO))) return(IDEO[niveles])
   k <- length(niveles)
-  p <- if (var %in% ORDINALES) { g <- GAMAS[[as.character(k)]]
-         if (is.null(g)) grDevices::colorRampPalette(GAMAS[["6"]], space = "Lab")(k) else g }
+  p <- if (var %in% ORDINALES) grDevices::colorRampPalette(if (k <= 4) GAMA_CRUCES[-1] else GAMA_CRUCES, space = "Lab")(k)
+       else if (k <= length(PALETA_NOMINAL)) PALETA_NOMINAL[seq_len(k)]
        else if (k <= 8) PALETA[seq_len(k)]
        else grDevices::hcl.colors(k, "Viridis")
   stats::setNames(p, niveles)

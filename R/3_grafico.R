@@ -81,7 +81,7 @@ hacer_grafico <- function(r, op) {
                else hay1 && op$color == "grupo"
   r$col   <- if (por_grupo) r$g1 else r$cat
   r$otro  <- if (por_grupo) r$cat else r$g1
-  pal     <- if (por_grupo) op$col_g1 else colores_respuestas(levels(r$cat), isTRUE(op$nominal))
+  pal     <- if (por_grupo) op$col_g1 else colores_respuestas(levels(r$cat), isTRUE(op$nominal), lineas = op$tipo == "linea")
   # Al pasar el ratón: el año (en gris) y el dato. En las barras de una sola
   # ola el año ya está en el título, así que solo el dato
   r$txt   <- paste0(fnum(r$valor, dec), suf)
@@ -214,7 +214,7 @@ hacer_grafico <- function(r, op) {
     ejes  <- levels(droplevels(r$eje))
     # Nombres largos o muchas categorías: barras horizontales
     tumbar <- npan == 1 && (length(ejes) > 6 || max(nchar(ejes)) > 24) && max(nchar(ejes)) > 4
-    if (!por_grupo && !hay1) { r$col <- factor("Total"); pal <- c(Total = AZUL) }
+    if (!por_grupo && !hay1) { r$col <- factor("Total"); pal <- c(Total = INDIGO) }
     p <- ggplot2::ggplot(r, ggplot2::aes(eje, valor, fill = col)) +
       ggiraph::geom_col_interactive(ggplot2::aes(tooltip = txt, data_id = id, alpha = alfa), width = .76) +
       ggplot2::scale_alpha_identity()
