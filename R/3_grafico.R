@@ -214,7 +214,7 @@ hacer_grafico <- function(r, op) {
     ejes  <- levels(droplevels(r$eje))
     # Nombres largos o muchas categorías: barras horizontales
     tumbar <- npan == 1 && (length(ejes) > 6 || max(nchar(ejes)) > 24) && max(nchar(ejes)) > 4
-    if (!por_grupo && !hay1) { r$col <- factor("Total"); pal <- c(Total = INDIGO) }
+    if (!por_grupo && !hay1) { r$col <- factor("Total"); pal <- c(Total = PRINCIPAL) }
     p <- ggplot2::ggplot(r, ggplot2::aes(eje, valor, fill = col)) +
       ggiraph::geom_col_interactive(ggplot2::aes(tooltip = txt, data_id = id, alpha = alfa), width = .76) +
       ggplot2::scale_alpha_identity()

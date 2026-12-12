@@ -325,40 +325,41 @@ PARTIDOS <- c("Sumar" = "#ed4273", "Podemos" = "#a369f3", "IU" = "#7a1d3a", "PSO
               "Nacionalistas" = "#8a8a8a")
 IDEO   <- c("Izquierda (1-4)" = "#cc2229", "Centro (5-6)" = "#8a8a8a", "Derecha (7-10)" = "#164b91")
 
-# Cruces ordinales: un solo color, índigo, de claro (primera categoría) a oscuro
-# (última). Con 3 o 4 grupos se salta el tono más claro, que en una línea se ve poco.
+# Cruces ordinales: un solo color, verde azulado, de claro (primera categoría) a
+# oscuro (última). Con 3 o 4 grupos se salta el tono más claro, que en una línea se ve poco.
 ORDINALES <- c("x_edad", "x_est", "x_hab", "x_renta", "x_econ")
-GAMA_CRUCES <- c("#A6B1FE", "#828BF9", "#666BE1", "#4D4EC0", "#373499", "#221E6D")
+GAMA_CRUCES <- c("#8CC4BF", "#61A7A1", "#3B8B85", "#186E69", "#01524E", "#033633")
 
-# Respuestas: sistema "Índigo y naranja", elegido por el usuario el 12-12-2026
+# Respuestas: sistema "Verde azulado y coral", elegido por el usuario el 12-12-2026
 # entre diez propuestas comprobadas con daltonismo (protanopía y deuteranopía:
 # vecinos de la escala con orden y todos los pares sin orden, dE OKLab >= 8;
 # visión normal >= 15).
-#   1 serie (medias, barras)   índigo
-#   2 respuestas               índigo (la primera) y naranja (la última)
-#   3 o más, con orden         primera mitad en índigo (de oscuro a claro) y segunda en
-#                              naranja (de claro a oscuro); si hay respuesta central, gris:
+#   1 serie (medias, barras)   verde azulado (PRINCIPAL)
+#   2 respuestas               verde azulado (la primera) y coral (la última)
+#   3 o más, con orden         primera mitad en verde azulado (de oscuro a claro) y segunda
+#                              en coral (de claro a oscuro); si hay respuesta central, gris:
 #                              claro en barras y medio en líneas, para que la línea se vea
-#   sin orden (NOMINALES)      índigo, naranja y cuatro acompañantes
+#   sin orden (NOMINALES)      verde azulado, coral y cuatro acompañantes
 #   N.S., N.C. y similares     gris muy claro en barras y algo más oscuro en líneas
-INDIGO  <- "#3730A3"; INDIGO_CLARO  <- "#8F9AFC"
-NARANJA <- "#AF4002"; NARANJA_CLARO <- "#F18155"
+PRINCIPAL <- "#0F6B66"
+POLO_A <- "#0F6B66"; POLO_A_CLARO <- "#6FB3AD"
+POLO_B <- "#B73131"; POLO_B_CLARO <- "#EE8078"
 NEUTRO    <- "#D9D5CE"; NEUTRO_LINEA    <- "#9C968D"
 GRIS_NSNC <- "#E3E0DA"; GRIS_NSNC_LINEA <- "#C4BFB7"
 NOMINALES <- c("b.1", "b.8", "c.7", "d.5", "d.6", "e.2.2", "e.3")
-PALETA_NOMINAL <- c(INDIGO, NARANJA, "#2EA4C4", "#A5973E", "#03635F", "#CC7792")
+PALETA_NOMINAL <- c(POLO_A, POLO_B, "#A085CF", "#8D9F4D", "#5F4589", "#A77254")
 
 colores_respuestas <- function(niveles, nominal = FALSE, lineas = FALSE) {
   fuera <- niveles %in% c(NSNC, SIN_BASE)
   k <- sum(!fuera)
-  p <- if (k <= 1) INDIGO
+  p <- if (k <= 1) PRINCIPAL
        else if (nominal) { if (k <= length(PALETA_NOMINAL)) PALETA_NOMINAL[seq_len(k)]
                            else grDevices::hcl.colors(k, "Dark 3") }
-       else if (k == 2) c(INDIGO, NARANJA)
+       else if (k == 2) c(POLO_A, POLO_B)
        else { h <- k %/% 2
-              c(grDevices::colorRampPalette(c(INDIGO, INDIGO_CLARO), space = "Lab")(h),
+              c(grDevices::colorRampPalette(c(POLO_A, POLO_A_CLARO), space = "Lab")(h),
                 if (k %% 2) (if (lineas) NEUTRO_LINEA else NEUTRO),
-                rev(grDevices::colorRampPalette(c(NARANJA, NARANJA_CLARO), space = "Lab")(h))) }
+                rev(grDevices::colorRampPalette(c(POLO_B, POLO_B_CLARO), space = "Lab")(h))) }
   col <- rep(if (lineas) GRIS_NSNC_LINEA else GRIS_NSNC, length(niveles)); col[!fuera] <- p[seq_len(k)]
   stats::setNames(col, niveles)
 }
